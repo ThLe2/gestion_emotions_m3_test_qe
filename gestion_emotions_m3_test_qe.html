@@ -22,7 +22,7 @@ button{background:var(--prune);color:#fff;border:0;border-radius:8px;padding:12p
 </style></head><body>
 <header><div class="in"><small>TMK Performances · Gestion des émotions · Module 3</small><h1>Mon test de quotient émotionnel</h1><p>20 affirmations · 5 compétences · environ 10 minutes</p></div></header>
 <main>
-<div class="box consigne"><b>Consigne :</b> pour chaque affirmation, indiquez à quelle fréquence elle vous correspond, en pensant à votre quotidien professionnel. Répondez spontanément : il n'y a ni bonne ni mauvaise réponse.<br><b>Confidentialité :</b> vos réponses et votre profil restent sur votre écran. Rien n'est enregistré ni transmis.</div>
+<div class="box consigne"><b>Consigne :</b> pour chaque affirmation, indiquez à quelle fréquence elle vous correspond, en pensant à votre quotidien professionnel. Répondez spontanément : il n'y a ni bonne ni mauvaise réponse.<br><b>Confidentialité :</b> vos réponses et votre profil restent dans cet onglet de votre navigateur et disparaissent quand vous le fermez. Rien n'est transmis au centre de formation ni à votre formateur. Sur un ordinateur partagé, fermez l'onglet en partant.</div>
 <div id="quiz"></div><div id="result"></div>
 <p class="priv">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p>
 </main>
@@ -33,16 +33,23 @@ const I=[["cs","Je sais nommer l'émotion que je ressens au moment où elle appa
 ["cs","Je repère les signaux de mon corps (tension, chaleur, gorge serrée) quand une émotion monte."],["ms","Je garde un ton posé face à un client agressif."],["mo","Je me fixe des objectifs qui me donnent de l'élan."],["em","J'écoute jusqu'au bout avant de répondre."],["as","Je dis ce qui ne me convient pas sans blesser."],
 ["cs","Je connais les situations qui me font perdre mes moyens."],["ms","Je sais me détendre après une journée difficile."],["mo","Je vois ce qui est positif même dans une situation compliquée."],["em","Je me mets facilement à la place de l'autre."],["as","Je demande de l'aide quand j'en ai besoin."],
 ["cs","Je sais ce qui me motive vraiment dans mon travail."],["ms","Je reste concentré malgré la pression."],["mo","Je termine ce que j'entreprends, même quand c'est long."],["em","Je reformule pour vérifier que j'ai bien compris l'autre."],["as","Je travaille volontiers en équipe pour atteindre un objectif commun."]];
+const CLE="gestion_emotions_m3_test_qe";
 const S=["Jamais","Parfois","Souvent","Toujours"];const A={};
 const q=document.getElementById("quiz");
 I.forEach(([c,t],i)=>{const d=document.createElement("div");d.className="box item";d.innerHTML=`<p><span class="n">${i+1}.</span>${t}</p><div class="scale">${S.map((s,v)=>`<label><input type="radio" name="q${i}" value="${v+1}"><span>${s}</span></label>`).join("")}</div>`;q.appendChild(d)});
 const go=document.getElementById("go");
 q.addEventListener("change",e=>{A[e.target.name]=+e.target.value;const n=Object.keys(A).length;go.disabled=n<20;go.textContent=n<20?`Voir mon profil (${n}/20)`:"Voir mon profil"});
 const ADV={cs:"Prenez l'habitude de nommer votre émotion du moment, plusieurs fois par jour.",ms:"Avant de répondre sous tension, accordez-vous trois respirations.",mo:"Fixez-vous chaque jour un petit objectif atteignable et notez vos réussites.",em:"En entretien, reformulez ce que l'autre ressent avant de proposer une solution.",as:"Entraînez-vous à la méthode DESC sur une situation simple cette semaine."};
-go.onclick=()=>{const sc={};I.forEach(([c],i)=>{sc[c]=(sc[c]||0)+A["q"+i]});
+function afficher(){const sc={};I.forEach(([c],i)=>{sc[c]=(sc[c]||0)+A["q"+i]});
 let h='<div class="box res"><h3>Mon profil émotionnel</h3><p class="lvl">Chaque compétence est notée sur 16 (4 affirmations). Ce profil est un repère personnel, pas une évaluation.</p>';
 Object.keys(C).forEach(c=>{const v=sc[c],p=Math.round(v/16*100),l=v>=13?"Point fort":v>=9?"En développement":"Axe de progrès";
 h+=`<div style="margin-top:14px"><b>${C[c]}</b> — ${v}/16 · <span class="lvl">${l}</span><div class="track"><div class="fill" style="width:${p}%"></div></div>${v<13?`<span class="lvl">Piste : ${ADV[c]}</span>`:""}</div>`});
-h+='<p style="margin-top:16px">Regardez maintenant la capsule « Interpréter mon test de QE » pour bâtir votre plan de progression.</p><button onclick="location.reload()">Refaire le test</button></div>';
-document.getElementById("result").innerHTML=h;q.style.display="none";document.getElementById("bar").style.display="none";window.scrollTo(0,0)};
+h+='<p style="margin-top:16px"><b>Notez vos cinq scores :</b> ils vous serviront pour votre plan de progression. Vous pouvez aussi revenir sur cette étape pour revoir votre profil.</p><p>Regardez maintenant la capsule « Interpréter mon test de QE » pour bâtir votre plan de progression.</p><button onclick="refaire()">Refaire le test</button></div>';
+document.getElementById("result").innerHTML=h;q.style.display="none";document.getElementById("bar").style.display="none";window.scrollTo(0,0)}
+/* Le résultat reste dans l'onglet du navigateur (sessionStorage) : le stagiaire le
+   retrouve en revenant sur l'étape, il disparaît à la fermeture de l'onglet. */
+go.onclick=()=>{try{sessionStorage.setItem(CLE,JSON.stringify(A))}catch(e){}afficher()};
+function refaire(){try{sessionStorage.removeItem(CLE)}catch(e){}location.reload()}
+try{const m=JSON.parse(sessionStorage.getItem(CLE)||"null");
+if(m&&I.every((x,i)=>Number.isInteger(m["q"+i]))){Object.assign(A,m);afficher()}}catch(e){}
 </script></body></html>
